@@ -17,7 +17,7 @@ func Run(cfg *config.Config, log logger.Interface) {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
-	if err := fetch.Run(ctx, cfg, client); err != nil {
+	if err := fetch.Run(ctx, cfg, client, log); err != nil {
 		log.Fatal("fetch: %s", err)
 	}
 

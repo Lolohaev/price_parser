@@ -17,7 +17,7 @@ retry:
   max_wait_seconds: 15
 
 substitutions:
-  # STORE_ID: "uuid-from-devtools"
+  # CATEGORY_ID and CATEGORY_NAME are filled from categories.
 
 global_query:
   # store_id: "uuid-from-devtools"
@@ -29,11 +29,32 @@ catalog_request:
   method: "GET"
   path: "/REPLACE/path/from/devtools"
   query:
-    category_id: "{{CATEGORY_ID}}"
+    category_id:
+      - "{{CATEGORY_ID}}"
 
   # content_type: "application/json"
   # body_template: |
-  #   {"variables":{"slug":"{{CATEGORY_ID}}"},"query":"query …"}
+  #   {"store_id":"{{STORE_ID}}","page":"{{PAGE}}","q":"{{CATEGORY_NAME}}"}
+
+shops_request:
+  method: "GET"
+  path: "/api/v3/multisearches"
+  query:
+    include[]:
+      - "retailer"
+      - "closest_shipping_options"
+    verticals[]:
+      - "all"
+    q:
+      - "{{CATEGORY_NAME}}"
+    lat:
+      - "{{LAT}}"
+    lon:
+      - "{{LON}}"
+
+address:
+  lat: 0
+  lon: 0
 
 response:
   items_path: "items"

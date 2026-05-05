@@ -19,11 +19,18 @@ type Config struct {
 	GlobalQuery    map[string]string `mapstructure:"global_query"`
 	ExtraHeaders   map[string]string `mapstructure:"extra_headers"`
 	Substitutions  map[string]string `mapstructure:"substitutions"`
-	CatalogRequest CatalogRequest    `mapstructure:"catalog_request"`
+	CatalogRequest RequestConfig     `mapstructure:"catalog_request"`
+	ShopsRequest   RequestConfig     `mapstructure:"shops_request"`
 	Response       ResponseExtract   `mapstructure:"response"`
 	Categories     []Category        `mapstructure:"categories"`
 	Output         OutputCfg         `mapstructure:"output"`
 	Retry          RetryCfg          `mapstructure:"retry"`
+	Address        Address           `mapstructure:"address"`
+}
+
+type Address struct {
+	Lat float64 `mapstructure:"lat"`
+	Lon float64 `mapstructure:"lon"`
 }
 
 type RetryCfg struct {
@@ -32,12 +39,12 @@ type RetryCfg struct {
 	MaxWaitSeconds int `mapstructure:"max_wait_seconds"`
 }
 
-type CatalogRequest struct {
-	Method       string            `mapstructure:"method"`
-	Path         string            `mapstructure:"path"`
-	Query        map[string]string `mapstructure:"query"`
-	BodyTemplate string            `mapstructure:"body_template"`
-	ContentType  string            `mapstructure:"content_type"`
+type RequestConfig struct {
+	Method       string              `mapstructure:"method"`
+	Path         string              `mapstructure:"path"`
+	Query        map[string][]string `mapstructure:"query"`
+	BodyTemplate string              `mapstructure:"body_template"`
+	ContentType  string              `mapstructure:"content_type"`
 }
 
 type ResponseExtract struct {
@@ -125,8 +132,11 @@ func (c *Config) Validate() error {
 	if c.APIBase == "" {
 		return fmt.Errorf("api_base is required")
 	}
-	if c.CatalogRequest.Path == "" {
-		return fmt.Errorf("catalog_request.path is required")
+	if err := validateRequest("catalog_request", c.CatalogRequest); err != nil {
+		return err
+	}
+	if err := validateRequest("shops_request", c.ShopsRequest); err != nil {
+		return err
 	}
 	if len(c.Categories) == 0 {
 		return fmt.Errorf("at least one category is required")
@@ -134,13 +144,20 @@ func (c *Config) Validate() error {
 	if c.Output.Path == "" {
 		return fmt.Errorf("output.path is required")
 	}
-	m := strings.ToUpper(strings.TrimSpace(httpMethodOrDefault(c.CatalogRequest.Method)))
-	if m != "GET" && m != "POST" {
-		return fmt.Errorf("catalog_request.method must be GET or POST")
+	return nil
+}
+
+func validateRequest(name string, req RequestConfig) error {
+	if req.Path == "" {
+		return fmt.Errorf("%s.path is required", name)
 	}
-	body := strings.TrimSpace(c.CatalogRequest.BodyTemplate)
+	m := strings.ToUpper(strings.TrimSpace(httpMethodOrDefault(req.Method)))
+	if m != "GET" && m != "POST" {
+		return fmt.Errorf("%s.method must be GET or POST", name)
+	}
+	body := strings.TrimSpace(req.BodyTemplate)
 	if body != "" && m == "GET" {
-		return fmt.Errorf("catalog_request.body_template cannot be used with GET; switch method to POST")
+		return fmt.Errorf("%s.body_template cannot be used with GET; switch method to POST", name)
 	}
 	return nil
 }

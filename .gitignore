@@ -4,3 +4,4 @@
 /out/
 /products.ndjson
 *.ndjson
+*.idea
