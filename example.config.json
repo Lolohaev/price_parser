@@ -1,0 +1,58 @@
+{
+  "log_level": "info",
+  "proxy_url": "",
+  "api_base": "https://kuper.ru",
+  "timeout_seconds": 60,
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+  "global_query": {},
+  "extra_headers": {
+    "accept": "application/json, text/plain, */*"
+  },
+  "substitutions": {},
+  "catalog_request": {
+    "method": "POST",
+    "path": "/api/web/v1/products",
+    "body_template": "{\"store_id\":\"{{STORE_ID}}\",\"page\":\"{{PAGE}}\",\"per_page\":\"24\",\"tenant_id\":\"sbermarket\",\"filter\":[{\"key\":\"permalinks\",\"values\":[]},{\"key\":\"brand\",\"values\":[]},{\"key\":\"discounted\",\"values\":[]}],\"q\":\"{{CATEGORY_NAME}}\",\"ads_identity\":{\"ads_promo_identity\":{\"site_uid\":\"cbpp1u5mj1bkdgvagtvg\",\"placement_uid\":\"cg4tprp5qarp7un48id0\"}}}",
+    "content_type": "application/json"
+  },
+  "shops_request": {
+    "method": "GET",
+    "path": "/api/v3/multisearches",
+    "query": {
+      "include[]": [
+        "retailer",
+        "closest_shipping_options"
+      ],
+      "verticals[]": [
+        "all"
+      ],
+      "q": [
+        "{{CATEGORY_NAME}}"
+      ],
+      "lat": 55.670463,
+      "lon": 37.551925
+    }
+  },
+  "response": {
+    "items_path": "products",
+    "fields": {}
+  },
+  "categories": [
+    {
+      "id": "milk",
+      "name": "молоко"
+    },
+    {
+      "id": "bread",
+      "name": "хлеб"
+    }
+  ],
+  "output": {
+    "path": "output.json"
+  },
+  "retry": {
+    "count": 3,
+    "wait_seconds": 2,
+    "max_wait_seconds": 15
+  }
+}
